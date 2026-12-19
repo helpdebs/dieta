@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist da dieta</title>
+<meta name="claude:search" content="Checklist diário de refeições de sábado a quarta-feira, com uma aba para cada dia. A pessoa marca cada alimento à medida que come e acompanha uma barra de progresso. Visual limpo em tons de terracota, parecido com uma lista de tarefas de aplicativo de dieta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f4,#1b1614);--card:light-dark(#fff,#262019);--ink:light-dark(#2b2320,#f1e9e4);--mut:light-dark(#7a6c66,#b3a49c);--acc:light-dark(#9a4f33,#e8957a);--soft:light-dark(#f3e6de,#3a2c25);--line:light-dark(#eadbd2,#3d322c);--ok:light-dark(#3f7d4e,#7fc490)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-size:34px;line-height:1.05;margin:4px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 18px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:1 0 64px;min-height:60px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 4px;line-height:1.15}
+.days button b{display:block;font-size:17px}
+.days button small{font-size:13px;color:var(--mut)}
+.days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.days button[aria-pressed=true] small{color:#fff}
+.days button.done small{color:var(--ok)}
+.days button.done[aria-pressed=true] small{color:#fff}
+.prog{margin:18px 0 8px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:12px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .3s}
+.pct{font-weight:800;font-size:20px;min-width:3.2em;text-align:end}
+</style>
+<h1>Checklist da dieta</h1>
+<p class="sub">Sábado a quarta · marque cada item quando comer</p>
+<nav class="days" id="days" aria-label="Dias"></nav>
+<div class="prog"><div class="bar"><i id="bar"></i></div><span class="pct" id="pct">0%</span></div>
+
+<style>
+.meal{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}
+.meal header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--soft)}
+.meal header .n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.meal header h2{font-size:17px;margin:0;flex:1}
+.meal header .t{font-size:13px;color:var(--mut)}
+.meal.full header .n{background:var(--ok)}
+.meal ul{list-style:none;margin:0;padding:4px 0}
+.meal label{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px;cursor:pointer}
+.meal input{appearance:none;width:24px;height:24px;flex:none;border:2px solid var(--line);border-radius:7px;margin:0;display:grid;place-items:center;background:var(--card)}
+.meal input:checked{background:var(--acc);border-color:var(--acc)}
+.meal input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.meal input:checked+span{color:var(--mut);text-decoration:line-through}
+</style>
+<section id="meals"></section>
+
+<style>
+.tools{display:flex;justify-content:flex-end;margin-top:14px}
+.tools button{background:none;border:1.5px solid var(--line);color:var(--mut);border-radius:12px;min-height:44px;padding:0 16px}
+details{margin-top:24px;background:var(--soft);border-radius:16px;padding:14px 16px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details ul{margin:10px 0 2px;padding-left:20px}
+details li{margin:4px 0}
+</style>
+<div class="tools"><button id="reset" type="button">Desmarcar este dia</button></div>
+<details>
+<summary>Orientações gerais</summary>
+<ul>
+<li>Manter hidratação habitual.</li>
+<li>Manter consumo normal de sal.</li>
+<li>Não realizar restrição de água.</li>
+<li>Respeitar a recuperação muscular.</li>
+<li>Não compensar a alimentação livre com jejum ou treino excessivo.</li>
+</ul>
+</details>
+</main>
+
+<script>
+{
+const DAYS=[["sab","Sáb","19/12"],["dom","Dom","20/12"],["seg","Seg","21/12"],["ter","Ter","22/12"],["qua","Qua","23/12"]];
+const MEALS=[
+ ["Café da manhã","Pré-treino",["1 banana","20 g de aveia","4 ovos (2 gemas e 2 claras)"]],
+ ["Almoço","Pós-treino",["120 g de frango grelhado","60 g de abóbora","60 a 100 g de legumes","Folhas à vontade"]],
+ ["Lanche da tarde","",["100 a 120 g de morango ou ½ mamão papaia","1 dose de whey protein","1 iogurte natural"]],
+ ["Jantar","",["120 g de frango grelhado","60 g de abóbora","60 a 100 g de legumes","Folhas à vontade"]],
+ ["Ceia","",["1 dose de whey protein","1 iogurte natural"]]
+];
+const TOTAL=MEALS.reduce((s,m)=>s+m[2].length,0);
+const KEY="dieta-checklist-v1";
+let st={day:null,c:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const h=window.claude?.hot;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+h?.snapshot(()=>st);
+function count(d){return Object.keys(st.c).filter(k=>k.startsWith(d+":")&&st.c[k]).length}
+function today(){const t=new Date();const f=DAYS.find(x=>x[2]===String(t.getDate()).padStart(2,"0")+"/"+String(t.getMonth()+1).padStart(2,"0"));return f?f[0]:null}
+function render(){
+ const d=st.day;
+ document.getElementById("days").innerHTML=DAYS.map(([k,n,dt])=>{const c=count(k);return `<button type="button" data-d="${k}" aria-pressed="${k===d}" class="${c===TOTAL?"done":""}"><b>${n}</b><small>${c===TOTAL?"completo":dt}</small></button>`}).join("");
+ document.getElementById("meals").innerHTML=MEALS.map(([name,tag,items],mi)=>{
+  const ids=items.map((_,ii)=>`${d}:${mi}:${ii}`);const full=ids.every(i=>st.c[i]);
+  return `<article class="meal${full?" full":""}"><header><span class="n">${full?"✓":mi+1}</span><h2>${name}</h2>${tag?`<span class="t">${tag}</span>`:""}</header><ul>${items.map((it,ii)=>`<li><label><input type="checkbox" id="c-${ids[ii].replace(/:/g,"-")}" data-k="${ids[ii]}" ${st.c[ids[ii]]?"checked":""}><span>${it}</span></label></li>`).join("")}</ul></article>`}).join("");
+ const p=Math.round(count(d)/TOTAL*100);
+ document.getElementById("bar").style.width=p+"%";document.getElementById("pct").textContent=p+"%";
+}
+document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.day=b.dataset.d;save();render()});
+document.getElementById("meals").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;st.c[k]=e.target.checked;save();render();document.getElementById("c-"+k.replace(/:/g,"-"))?.focus()});
+document.getElementById("reset").addEventListener("click",()=>{for(const k of Object.keys(st.c))if(k.startsWith(st.day+":"))delete st.c[k];save();render()});
+addEventListener("claude:export",e=>e.detail.setRows("#meals",DAYS.flatMap(([k,n])=>MEALS.flatMap(([name,,items],mi)=>items.map((it,ii)=>({Dia:n,"Refeição":name,Item:it,Comido:st.c[`${k}:${mi}:${ii}`]?"sim":"não"}))))));
+function start(data){if(data&&data.c)st=Object.assign(st,data);else st.day=today()||st.day;if(!DAYS.some(x=>x[0]===st.day))st.day=DAYS[0][0];render()}
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
